@@ -7,7 +7,10 @@ import pandas as pd
 import numpy as np
 import joblib
 from pathlib import Path
-from scripts.preprocess import preprocess_text
+if __package__:
+    from .preprocess import preprocess_text
+else:
+    from preprocess import preprocess_text
 
 class TextClassifier:
     """Class for making predictions with trained text classification models."""
@@ -58,7 +61,11 @@ class TextClassifier:
     
     def predict_from_file(self, input_file, output_file=None, text_column="text"):
         """Predict classes for texts in a CSV file."""
-        df = pd.read_csv(input_file)
+        input_path = Path(input_file)
+        output_path = Path(output_file) if output_file is not None else input_path.with_name(f"{input_path.stem}_predictions.csv")
+        if output_path.resolve() == input_path.resolve():
+            raise ValueError("Prediction output must differ from the input file.")
+        df = pd.read_csv(input_path)
         
         if text_column not in df.columns:
             raise ValueError(f"Column '{text_column}' not found in the input file.")
@@ -67,11 +74,8 @@ class TextClassifier:
         df['predicted_class'] = predictions
         df['prediction_confidence'] = np.max(probabilities, axis=1)
         
-        if output_file is None:
-            output_file = input_file.replace('.csv', '_predictions.csv')
-        
-        df.to_csv(output_file, index=False)
-        print(f"Predictions saved to: {output_file}")
+        df.to_csv(output_path, index=False)
+        print(f"Predictions saved to: {output_path}")
         
         return df
 

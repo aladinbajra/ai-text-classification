@@ -13,7 +13,7 @@ from pathlib import Path
 try:
     import nltk
     from nltk.corpus import stopwords
-    nltk.download('stopwords', quiet=True)
+    # Install optional corpora explicitly; importing a module must work offline.
     NLTK_AVAILABLE = True
 except ImportError:
     NLTK_AVAILABLE = False
